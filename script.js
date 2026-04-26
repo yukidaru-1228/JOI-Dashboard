@@ -2,27 +2,19 @@ function updateClock() {
     const clockEl = document.getElementById('clock');
     const dateEl = document.getElementById('date');
     if (!clockEl || !dateEl) return;
-
     const now = new Date();
-    let hours = now.getHours();
-    let minutes = now.getMinutes();
+    let hours = now.getHours(), minutes = now.getMinutes();
     minutes = minutes < 10 ? '0' + minutes : minutes;
     clockEl.textContent = `${hours}:${minutes}`;
-    
-    const days = ['日', '月', '火', '水', '木', '金', '土'];
-    const month = now.getMonth() + 1;
-    const date = now.getDate();
-    const day = days[now.getDay()];
+    const days = ['日', '月', '火', '水', '木', '金', '土'], month = now.getMonth() + 1, date = now.getDate(), day = days[now.getDay()];
     dateEl.textContent = `${month}月${date}日(${day})`;
 }
-
 updateClock();
 setInterval(updateClock, 1000);
 
 // --- 壁紙 ---
 const wallpaperInput = document.getElementById('wallpaper-input');
 const wallpaperBtn = document.getElementById('wallpaper-btn');
-
 function applySavedWallpaper() {
     const savedWallpaper = localStorage.getItem('customWallpaper');
     if (savedWallpaper) {
@@ -33,13 +25,7 @@ function applySavedWallpaper() {
     }
 }
 applySavedWallpaper();
-
-if (wallpaperBtn) {
-    wallpaperBtn.addEventListener('click', () => {
-        wallpaperInput.click();
-    });
-}
-
+if (wallpaperBtn) wallpaperBtn.addEventListener('click', () => wallpaperInput.click());
 if (wallpaperInput) {
     wallpaperInput.addEventListener('change', (e) => {
         const file = e.target.files[0];
@@ -48,10 +34,8 @@ if (wallpaperInput) {
         reader.onload = (event) => {
             const img = new Image();
             img.onload = () => {
-                const canvas = document.createElement('canvas');
-                const ctx = canvas.getContext('2d');
-                const MAX_WIDTH = 1280;
-                const MAX_HEIGHT = 720;
+                const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d');
+                const MAX_WIDTH = 1280, MAX_HEIGHT = 720;
                 let width = img.width, height = img.height;
                 if (width > height) { if (width > MAX_WIDTH) { height *= MAX_WIDTH / width; width = MAX_WIDTH; } }
                 else { if (height > MAX_HEIGHT) { width *= MAX_HEIGHT / height; height = MAX_HEIGHT; } }
@@ -81,10 +65,7 @@ const bottomBand = document.getElementById('bottom-band');
 
 const secretCode = ['j', 'o', 'i'];
 let keyHistory = [];
-
-const numItems = carouselItems.length;
-const angle = 360 / numItems;
-const radius = 28; 
+const numItems = carouselItems.length, angle = 360 / numItems, radius = 28; 
 
 carouselItems.forEach((item, index) => {
     const itemAngle = angle * index;
@@ -116,6 +97,13 @@ function activateJoiMode() {
     }, 1500);
 }
 
+function closeJoiMode() {
+    if (joiOverlay) joiOverlay.classList.remove('active');
+    if (joiContainer) joiContainer.classList.remove('zoomed');
+    currentRotation = 0; if (carousel) carousel.style.transform = `rotateY(0deg)`;
+    stopFireworks();
+}
+
 if (qrHotspot) {
     qrHotspot.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -123,8 +111,7 @@ if (qrHotspot) {
     });
 }
 
-let isDragging = false, startX = 0, currentRotation = 0, baseRotation = 0;
-let wheelTimeout;
+let isDragging = false, startX = 0, currentRotation = 0, baseRotation = 0, wheelTimeout;
 if (carousel) {
     const container = carousel.parentElement;
     container.addEventListener('mousedown', (e) => {
@@ -164,12 +151,7 @@ if (carousel) {
 }
 
 const joiBackBtn = document.getElementById('joi-back-btn');
-if (joiBackBtn) joiBackBtn.addEventListener('click', () => {
-    joiOverlay.classList.remove('active');
-    if (joiContainer) joiContainer.classList.remove('zoomed');
-    currentRotation = 0; if (carousel) carousel.style.transform = `rotateY(0deg)`;
-    stopFireworks();
-});
+if (joiBackBtn) joiBackBtn.addEventListener('click', closeJoiMode);
 
 // --- ブラウザ ---
 const inAppBrowser = document.getElementById('in-app-browser');
@@ -188,68 +170,63 @@ function setupAppLinks() {
 }
 
 function handleAppLinkClick(e) {
+    e.stopPropagation();
     const url = this.href;
     if (url.includes('portal.gairon.org')) {
         e.preventDefault();
         currentAppUrl = url;
-        let titleText = "Web App";
-        const span = this.querySelector('span');
-        if (span) titleText = span.innerText;
-        else { const img = this.querySelector('img'); if (img && img.alt) titleText = img.alt; }
-        if (joiOverlay && joiOverlay.classList.contains('active')) {
-            joiOverlay.classList.remove('active');
-            stopFireworks();
-        }
-        browserTitle.innerText = titleText;
+        if (joiOverlay && joiOverlay.classList.contains('active')) closeJoiMode();
+        browserTitle.innerText = "Portal"; 
         browserIframe.src = url;
+        inAppBrowser.classList.remove('minimized');
+        inAppBrowser.classList.remove('from-minimized');
         inAppBrowser.classList.add('active');
     }
 }
 
 if (browserCloseBtn) {
-    browserCloseBtn.addEventListener('click', () => {
+    browserCloseBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
         inAppBrowser.classList.remove('active');
+        inAppBrowser.classList.remove('minimized');
+        inAppBrowser.classList.remove('from-minimized');
         setTimeout(() => { browserIframe.src = ''; }, 400);
     });
 }
-if (browserExternalBtn) {
-    browserExternalBtn.addEventListener('click', () => { window.open(currentAppUrl, '_blank'); });
-}
 
-// --- メニュー ---
-const menuBtn = document.getElementById('menu-btn');
-const menuContent = document.getElementById('menu-content');
-if (menuBtn && menuContent) {
-    menuBtn.addEventListener('click', (e) => { e.stopPropagation(); menuContent.classList.toggle('active'); });
-}
-document.addEventListener('click', () => { 
+inAppBrowser.addEventListener('click', (e) => {
+    if (inAppBrowser.classList.contains('minimized')) {
+        e.stopPropagation();
+        inAppBrowser.classList.add('from-minimized');
+        inAppBrowser.classList.remove('minimized');
+    }
+});
+
+document.addEventListener('click', (e) => {
+    if (inAppBrowser.classList.contains('active') && !inAppBrowser.classList.contains('minimized') && !inAppBrowser.contains(e.target)) {
+        inAppBrowser.classList.add('minimized');
+    }
     if (menuContent) menuContent.classList.remove('active'); 
-    // アプリ削除モードを解除（グリッド外をクリックした時）
     if (customAppGrid) customAppGrid.classList.remove('delete-mode');
 });
 
-// アプリ削除モードの切り替え
+if (browserExternalBtn) browserExternalBtn.addEventListener('click', () => window.open(currentAppUrl, '_blank'));
+
+// --- メニュー ---
+const menuBtn = document.getElementById('menu-btn'), menuContent = document.getElementById('menu-content');
+if (menuBtn && menuContent) menuBtn.addEventListener('click', (e) => { e.stopPropagation(); menuContent.classList.toggle('active'); });
+
 const toggleDeleteModeBtn = document.getElementById('toggle-delete-mode-btn');
 if (toggleDeleteModeBtn) {
     toggleDeleteModeBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        if (customAppGrid) {
-            customAppGrid.classList.toggle('delete-mode');
-            menuContent.classList.remove('active');
-        }
+        if (customAppGrid) { customAppGrid.classList.toggle('delete-mode'); menuContent.classList.remove('active'); }
     });
 }
 
 // --- アプリ追加 ---
-const addAppBtn = document.getElementById('add-app-btn');
-const addAppModal = document.getElementById('add-app-modal');
-const modalCancel = document.getElementById('modal-cancel');
-const modalSave = document.getElementById('modal-save');
-const newAppNameInput = document.getElementById('new-app-name');
-const newAppUrlInput = document.getElementById('new-app-url');
-const customAppSection = document.getElementById('custom-app-section');
-const customAppGrid = document.getElementById('custom-app-grid');
-
+const addAppBtn = document.getElementById('add-app-btn'), addAppModal = document.getElementById('add-app-modal'), modalCancel = document.getElementById('modal-cancel'), modalSave = document.getElementById('modal-save');
+const newAppNameInput = document.getElementById('new-app-name'), newAppUrlInput = document.getElementById('new-app-url'), customAppSection = document.getElementById('custom-app-section'), customAppGrid = document.getElementById('custom-app-grid');
 let customApps = JSON.parse(localStorage.getItem('customApps')) || [];
 
 function renderCustomApps() {
@@ -260,19 +237,11 @@ function renderCustomApps() {
     customApps.forEach(app => {
         const appItem = document.createElement('a');
         appItem.href = app.url; appItem.target = '_blank'; appItem.className = 'app-item custom-app-item';
-        appItem.innerHTML = `
-            <div class="app-icon custom-icon">
-                <img src="https://www.google.com/s2/favicons?domain=${new URL(app.url).hostname}&sz=128" alt="${app.name}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                <i class="fa-solid fa-globe fallback-icon" style="display:none;"></i>
-            </div>
-            <span class="app-name">${app.name}</span>
-            <button class="delete-app-btn" onclick="deleteApp(event, ${app.id})">×</button>
-        `;
+        appItem.innerHTML = `<div class="app-icon custom-icon"><img src="https://www.google.com/s2/favicons?domain=${new URL(app.url).hostname}&sz=128" alt="${app.name}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"><i class="fa-solid fa-globe fallback-icon" style="display:none;"></i></div><span class="app-name">${app.name}</span><button class="delete-app-btn" onclick="deleteApp(event, ${app.id})">×</button>`;
         customAppGrid.appendChild(appItem);
     });
     setupAppLinks();
 }
-
 if (addAppBtn) addAppBtn.addEventListener('click', () => addAppModal.classList.add('active'));
 if (modalCancel) modalCancel.addEventListener('click', () => addAppModal.classList.remove('active'));
 if (modalSave) modalSave.addEventListener('click', () => {
@@ -280,26 +249,16 @@ if (modalSave) modalSave.addEventListener('click', () => {
     if (name && url) {
         let formattedUrl = url; if (!/^https?:\/\//i.test(url)) formattedUrl = 'https://' + url;
         customApps.push({ name, url: formattedUrl, id: Date.now() });
-        localStorage.setItem('customApps', JSON.stringify(customApps));
-        renderCustomApps(); addAppModal.classList.remove('active');
+        localStorage.setItem('customApps', JSON.stringify(customApps)); renderCustomApps(); addAppModal.classList.remove('active');
         newAppNameInput.value = ''; newAppUrlInput.value = '';
     }
 });
-
-window.deleteApp = function(e, id) {
-    e.preventDefault(); e.stopPropagation();
-    if (confirm('削除しますか？')) {
-        customApps = customApps.filter(a => a.id !== id);
-        localStorage.setItem('customApps', JSON.stringify(customApps)); renderCustomApps();
-    }
-};
-
+window.deleteApp = function(e, id) { e.preventDefault(); e.stopPropagation(); if (confirm('削除しますか？')) { customApps = customApps.filter(a => a.id !== id); localStorage.setItem('customApps', JSON.stringify(customApps)); renderCustomApps(); } };
 renderCustomApps();
 setupAppLinks();
 
 // --- 花火 ---
-const fwCanvas = document.getElementById('fireworks-canvas');
-const fwCtx = fwCanvas ? fwCanvas.getContext('2d') : null;
+const fwCanvas = document.getElementById('fireworks-canvas'), fwCtx = fwCanvas ? fwCanvas.getContext('2d') : null;
 let fwParticles = [], fwFireworks = [], fwAnimationId;
 function resizeFwCanvas() { if (fwCanvas) { fwCanvas.width = window.innerWidth; fwCanvas.height = window.innerHeight; } }
 window.addEventListener('resize', resizeFwCanvas);

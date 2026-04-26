@@ -23,60 +23,99 @@
         <header class="widget-area">
             <div class="clock" id="clock">--:--</div>
             <div class="date" id="date">--月--日(--)</div>
+            
+            <!-- メニューボタン -->
+            <div id="menu-btn" class="menu-btn">
+                <i class="fa-solid fa-bars"></i>
+            </div>
         </header>
 
-        <!-- App Grid -->
-        <main class="app-grid">
-            <a href="https://portal.gairon.org/" target="_blank" class="app-item">
-                <div class="app-icon portal-icon">
-                    <!-- 画像がある場合は画像を表示、ない場合はフォールバックのアイコンを表示 -->
-                    <img src="assets/portal-icon.png" alt="Portal" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                    <i class="fa-solid fa-graduation-cap fallback-icon" style="display:none;"></i>
-                </div>
-                <span class="app-name">Portal</span>
-            </a>
+        <!-- メニューの中身（ドロップダウン） -->
+        <div id="menu-content" class="menu-content">
+            <div class="menu-item" id="add-app-btn">
+                <i class="fa-solid fa-plus"></i> アプリ追加
+            </div>
+            <div class="menu-item" id="toggle-delete-mode-btn">
+                <i class="fa-solid fa-eraser"></i> アプリ削除
+            </div>
+            <div class="menu-item" id="wallpaper-btn">
+                <i class="fa-solid fa-image"></i> 壁紙変更
+            </div>
+        </div>
 
-            <a href="https://discord.com/channels/1079613798622711858" target="_blank" class="app-item">
-                <div class="app-icon discord-icon">
-                    <i class="fa-brands fa-discord"></i>
-                </div>
-                <span class="app-name">Discord</span>
-            </a>
+        <main class="app-container">
+            <!-- デフォルトアプリセクション -->
+            <div class="app-section">
+                <div class="section-title">デフォルトアプリ</div>
+                <div class="app-grid" id="default-app-grid">
+                    <a href="https://portal.gairon.org/" target="_blank" class="app-item">
+                        <div class="app-icon portal-icon">
+                            <img src="assets/portal-icon.png" alt="Portal" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <i class="fa-solid fa-graduation-cap fallback-icon" style="display:none;"></i>
+                        </div>
+                        <span class="app-name">Portal</span>
+                    </a>
 
-            <a href="https://github.com/dashboard" target="_blank" class="app-item">
-                <div class="app-icon github-icon">
-                    <i class="fa-brands fa-github"></i>
-                </div>
-                <span class="app-name">GitHub</span>
-            </a>
+                    <a href="https://discord.com/channels/1079613798622711858" target="_blank" class="app-item">
+                        <div class="app-icon discord-icon">
+                            <i class="fa-brands fa-discord"></i>
+                        </div>
+                        <span class="app-name">Discord</span>
+                    </a>
 
-            <a href="https://claude.ai/login" target="_blank" class="app-item">
-                <div class="app-icon claude-icon">
-                    <!-- 公式アイコンを自動取得して表示 -->
-                    <img src="https://www.google.com/s2/favicons?domain=claude.ai&sz=128" alt="Claude" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                    <i class="fa-solid fa-robot fallback-icon" style="display:none;"></i>
-                </div>
-                <span class="app-name">Claude</span>
-            </a>
+                    <a href="https://github.com/dashboard" target="_blank" class="app-item">
+                        <div class="app-icon github-icon">
+                            <i class="fa-brands fa-github"></i>
+                        </div>
+                        <span class="app-name">GitHub</span>
+                    </a>
 
-            <a href="https://cit.manaba.jp/ct/home" target="_blank" class="app-item">
-                <div class="app-icon manaba-icon">
-                    <img src="https://www.google.com/s2/favicons?domain=cit.manaba.jp&sz=128" alt="manaba" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                    <i class="fa-solid fa-graduation-cap fallback-icon" style="display:none;"></i>
-                </div>
-                <span class="app-name">manaba</span>
-            </a>
+                    <a href="https://claude.ai/login" target="_blank" class="app-item">
+                        <div class="app-icon claude-icon">
+                            <img src="https://www.google.com/s2/favicons?domain=claude.ai&sz=128" alt="Claude" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <i class="fa-solid fa-robot fallback-icon" style="display:none;"></i>
+                        </div>
+                        <span class="app-name">Claude</span>
+                    </a>
 
-            <!-- 壁紙変更ボタン（アプリ化） -->
-            <div id="change-wallpaper-btn" class="app-item">
-                <div class="app-icon" id="wallpaper-btn">
-                    <div class="icon-circle"><i class="fa-solid fa-image"></i></div>
+                    <a href="https://cit.manaba.jp/ct/home" target="_blank" class="app-item">
+                        <div class="app-icon manaba-icon">
+                            <img src="https://www.google.com/s2/favicons?domain=cit.manaba.jp&sz=128" alt="manaba" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <i class="fa-solid fa-graduation-cap fallback-icon" style="display:none;"></i>
+                        </div>
+                        <span class="app-name">manaba</span>
+                    </a>
+
+                    <a href="https://vercel.com" target="_blank" class="app-item">
+                        <div class="app-icon vercel-icon">
+                            <div class="vercel-logo"></div>
+                        </div>
+                        <span class="app-name">Vercel</span>
+                    </a>
                 </div>
-                <span class="app-name">壁紙変更</span>
+            </div>
+
+            <!-- カスタムアプリセクション -->
+            <div class="app-section" id="custom-app-section" style="display: none;">
+                <div class="section-title">マイアプリ</div>
+                <div class="app-grid" id="custom-app-grid">
+                    <!-- JSでここに追加される -->
+                </div>
             </div>
         </main>
 
-        <!-- アプリ内ブラウザ（iframe用）レイヤー -->
+        <!-- アプリ登録用モーダル -->
+        <div id="add-app-modal" class="modal">
+            <div class="modal-content">
+                <h3>新しいアプリを登録</h3>
+                <input type="text" id="new-app-name" placeholder="アプリ名 (例: マイアプリ)">
+                <input type="text" id="new-app-url" placeholder="URL (https://...)">
+                <div class="modal-buttons">
+                    <button id="modal-cancel">キャンセル</button>
+                    <button id="modal-save">登録</button>
+                </div>
+            </div>
+        </div>
         <div id="in-app-browser" class="in-app-browser">
             <div class="browser-header">
                 <button id="browser-close-btn" class="browser-btn" title="閉じる"><i class="fa-solid fa-xmark"></i></button>
@@ -130,6 +169,10 @@
                         <a href="https://cit.manaba.jp/ct/home" target="_blank" class="carousel-item manaba-icon">
                             <img src="https://www.google.com/s2/favicons?domain=cit.manaba.jp&sz=128" alt="manaba" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
                             <i class="fa-solid fa-graduation-cap fallback-icon" style="display:none;"></i>
+                        </a>
+                        <!-- 新しく追加: Vercel -->
+                        <a href="https://vercel.com" target="_blank" class="carousel-item vercel-icon">
+                            <div class="vercel-logo small"></div>
                         </a>
                     </div>
                 </div>

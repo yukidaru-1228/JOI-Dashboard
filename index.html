@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Class Dashboard</title>
+    <!-- スタンドアロンアプリとして機能させるための設定 -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#c3cfe2">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="assets/portal-icon.png">
+    
+    <link rel="stylesheet" href="style.css">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <input type="file" id="wallpaper-input" accept="image/*" style="display: none;">
+
+    <div class="device-container">
+        <!-- Status / Widget Area -->
+        <header class="widget-area">
+            <div class="clock" id="clock">--:--</div>
+            <div class="date" id="date">--月--日(--)</div>
+        </header>
+
+        <!-- App Grid -->
+        <main class="app-grid">
+            <a href="https://portal.gairon.org/" target="_blank" class="app-item">
+                <div class="app-icon portal-icon">
+                    <!-- 画像がある場合は画像を表示、ない場合はフォールバックのアイコンを表示 -->
+                    <img src="assets/portal-icon.png" alt="Portal" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    <i class="fa-solid fa-graduation-cap fallback-icon" style="display:none;"></i>
+                </div>
+                <span class="app-name">Portal</span>
+            </a>
+
+            <a href="https://discord.com/channels/1079613798622711858" target="_blank" class="app-item">
+                <div class="app-icon discord-icon">
+                    <i class="fa-brands fa-discord"></i>
+                </div>
+                <span class="app-name">Discord</span>
+            </a>
+
+            <a href="https://github.com/dashboard" target="_blank" class="app-item">
+                <div class="app-icon github-icon">
+                    <i class="fa-brands fa-github"></i>
+                </div>
+                <span class="app-name">GitHub</span>
+            </a>
+
+            <a href="https://claude.ai/login" target="_blank" class="app-item">
+                <div class="app-icon claude-icon">
+                    <!-- 公式アイコンを自動取得して表示 -->
+                    <img src="https://www.google.com/s2/favicons?domain=claude.ai&sz=128" alt="Claude" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    <i class="fa-solid fa-robot fallback-icon" style="display:none;"></i>
+                </div>
+                <span class="app-name">Claude</span>
+            </a>
+
+            <a href="https://cit.manaba.jp/ct/home" target="_blank" class="app-item">
+                <div class="app-icon manaba-icon">
+                    <img src="https://www.google.com/s2/favicons?domain=cit.manaba.jp&sz=128" alt="manaba" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    <i class="fa-solid fa-graduation-cap fallback-icon" style="display:none;"></i>
+                </div>
+                <span class="app-name">manaba</span>
+            </a>
+
+            <!-- 壁紙変更ボタン（アプリ化） -->
+            <div id="change-wallpaper-btn" class="app-item">
+                <div class="app-icon" id="wallpaper-btn">
+                    <div class="icon-circle"><i class="fa-solid fa-image"></i></div>
+                </div>
+                <span class="app-name">壁紙変更</span>
+            </div>
+        </main>
+
+        <!-- アプリ内ブラウザ（iframe用）レイヤー -->
+        <div id="in-app-browser" class="in-app-browser">
+            <div class="browser-header">
+                <button id="browser-close-btn" class="browser-btn" title="閉じる"><i class="fa-solid fa-xmark"></i></button>
+                <span id="browser-title">Web App</span>
+                <button id="browser-external-btn" class="browser-btn" title="ブラウザで開く"><i class="fa-solid fa-arrow-up-right-from-square"></i></button>
+            </div>
+            <iframe id="browser-iframe" src="" frameborder="0"></iframe>
+        </div>
+    </div>
+    <!-- カットイン演出用のレイヤー -->
+    <div id="cutin-overlay" class="cutin-overlay">
+        <div class="cutin-band top-band" id="top-band">
+            <span>JOI</span>
+        </div>
+        <div class="cutin-band bottom-band" id="bottom-band">
+            <span>MODE!</span>
+        </div>
+    </div>
+
+    <!-- JOIモード用のオーバーレイレイヤー -->
+    <div id="joi-overlay" class="joi-overlay">
+        <!-- 戻るボタン -->
+        <button id="joi-back-btn" class="joi-back-btn">
+            <i class="fa-solid fa-arrow-left"></i> 戻る
+        </button>
+        
+        <!-- 花火描画用キャンバス -->
+        <canvas id="fireworks-canvas" class="fireworks-canvas"></canvas>
+        
+        <div class="joi-image-wrapper" id="joi-container">
+            <img src="assets/joi.png" class="joi-bg-img" alt="JOI">
+            <!-- QRコード付近のクリック＆回転領域 -->
+            <div id="qr-hotspot" class="qr-hotspot">
+                <!-- 立体回転カルーセル -->
+                <div id="carousel-container" class="carousel-container">
+                    <div id="carousel" class="carousel">
+                        <a href="https://portal.gairon.org/" target="_blank" class="carousel-item portal-icon">
+                            <img src="assets/portal-icon.png" alt="Portal" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <i class="fa-solid fa-graduation-cap fallback-icon" style="display:none;"></i>
+                        </a>
+                        <a href="https://discord.com/channels/1079613798622711858" target="_blank" class="carousel-item discord-icon">
+                            <i class="fa-brands fa-discord"></i>
+                        </a>
+                        <a href="https://github.com/dashboard" target="_blank" class="carousel-item github-icon">
+                            <i class="fa-brands fa-github"></i>
+                        </a>
+                        <a href="https://claude.ai/login" target="_blank" class="carousel-item claude-icon">
+                            <img src="https://www.google.com/s2/favicons?domain=claude.ai&sz=128" alt="Claude" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <i class="fa-solid fa-robot fallback-icon" style="display:none;"></i>
+                        </a>
+                        <a href="https://cit.manaba.jp/ct/home" target="_blank" class="carousel-item manaba-icon">
+                            <img src="https://www.google.com/s2/favicons?domain=cit.manaba.jp&sz=128" alt="manaba" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <i class="fa-solid fa-graduation-cap fallback-icon" style="display:none;"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
